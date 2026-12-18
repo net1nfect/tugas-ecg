@@ -74,6 +74,24 @@ Data `data/ecg_90bpm_30s.csv` (4500 sampel, Fs 150 Hz, 30 s, rekaman alat ECG 90
 - HR = 90.1 bpm (sesuai label 90 bpm alat)
 - RR median 0.666 s
 
+
+## Verifikasi di Windows 11 (VM)
+
+Build dan eksekusi sudah diuji di **Windows 11 x64** (VM QEMU, KVM) memakai
+Lazarus 4.0 / FPC 3.2.2 (win64), bukan cuma di Linux:
+
+- `lazbuild ecg.lpi` -> `ECGAnalyzer.exe` (build sukses)
+- `ECGAnalyzer.exe data\ecg_90bpm_30s.csv demo`
+- Hasil: **Heart Rate 90.0 bpm**, RR median 667 ms, mean 660 ms, SDNN 44 ms,
+  46 beat, plus tabel RR per beat dan dua grafik (sinyal BPF + penanda R,
+  envelope + threshold).
+
+Bukti screenshot: `docs/windows/win11_hr_tab.png`.
+
+Catatan build Windows: file `ecg.lpi` mendeklarasikan paket wajib `LCL` dan
+`FCL` (bagian `<RequiredPackages>`). Tanpa itu lazbuild gagal dengan
+`Fatal: Can't find unit Interfaces`.
+
 ## Catatan kolom waktu
 
 File contoh punya kolom waktu yang tidak konsisten (149 sampel pertama

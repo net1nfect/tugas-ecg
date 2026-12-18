@@ -71,10 +71,8 @@ type
 
 implementation
 
-{$IFDEF FPC}
-uses  { LCL: TBitmap.SaveToFile sudah mendukung PNG } Graphics;
-{$ELSE}
-uses Vcl.Imaging.pngimage;
+{$IFNDEF FPC}
+uses Vcl.Imaging.pngimage;   { Delphi: TPngImage untuk simpan PNG }
 {$ENDIF}
 
 constructor TPlot.Create;
@@ -204,18 +202,21 @@ begin
       end;
     end;
   end;
-  if first then
+  if FAutoY then
   begin
-    FYMin := 0; FYMax := 1;
-  end
-  else if Abs(hi - lo) < 1e-12 then
-  begin
-    FYMin := lo - 1; FYMax := hi + 1;
-  end
-  else
-  begin
-    FYMin := lo - 0.08 * (hi - lo);
-    FYMax := hi + 0.08 * (hi - lo);
+    if first then
+    begin
+      FYMin := 0; FYMax := 1;
+    end
+    else if Abs(hi - lo) < 1e-12 then
+    begin
+      FYMin := lo - 1; FYMax := hi + 1;
+    end
+    else
+    begin
+      FYMin := lo - 0.08 * (hi - lo);
+      FYMax := hi + 0.08 * (hi - lo);
+    end;
   end;
   if Abs(FXMax - FXMin) < 1e-12 then
   begin
@@ -248,9 +249,9 @@ var
   left, right, top, bottom: Integer;
 begin
   FLastRect := R;
-  if FAutoY then ComputeRange;
+  ComputeRange;   { sumbu X selalu dihitung, sumbu Y hanya kalau FAutoY }
 
-  left := R.Left + 66;
+  left := R.Left + 74;
   right := R.Right - 16;
   top := R.Top + 30;
   bottom := R.Bottom - 46;
@@ -316,7 +317,13 @@ begin
   { label sumbu }
   Canvas.TextOut((left + right) div 2 - Canvas.TextWidth(FXLabel) div 2, R.Bottom - 22, FXLabel);
   Canvas.Font.Style := [];
-  Canvas.TextOut(R.Left + 2, top - 18, FYLabel);
+  { label sumbu Y digambar vertikal di tepi kiri }
+  if FYLabel <> '' then
+  begin
+    Canvas.Font.Orientation := 900;
+    Canvas.TextOut(R.Left + 6, (top + bottom) div 2 + Canvas.TextWidth(FYLabel) div 2, FYLabel);
+    Canvas.Font.Orientation := 0;
+  end;
 
   { garis nol }
   if (FYMin < 0) and (FYMax > 0) then
@@ -325,16 +332,6 @@ begin
     Canvas.Pen.Color := TColor($00A0A0A0);
     Canvas.Pen.Width := 1;
     Canvas.Line(left, py, right, py);
-  end;
-
-  { marker vertikal }
-  for i := 0 to High(FMarkers) do
-  begin
-    px := left + Round((FMarkers[i] - FXMin) / (FXMax - FXMin) * (right - left));
-    if (px < left) or (px > right) then Continue;
-    Canvas.Pen.Color := MarkerColor;
-    Canvas.Pen.Width := 1;
-    Canvas.Line(px, top, px, bottom);
   end;
 
   { series digambar ke bitmap seukuran area plot -> clipping otomatis }
@@ -389,6 +386,16 @@ begin
     bmp.Free;
   end;
 
+  { marker vertikal digambar SETELAH series supaya tidak tertutup bitmap }
+  for i := 0 to High(FMarkers) do
+  begin
+    px := left + Round((FMarkers[i] - FXMin) / (FXMax - FXMin) * (right - left));
+    if (px < left) or (px > right) then Continue;
+    Canvas.Pen.Color := MarkerColor;
+    Canvas.Pen.Width := 1;
+    Canvas.Line(px, top, px, bottom);
+  end;
+
   { legend }
   if ShowLegend and (FSeries.Count > 0) then
   begin
@@ -416,7 +423,7 @@ function TPlot.PixToX(px: Integer): Double;
 var
   left, right: Integer;
 begin
-  left := FLastRect.Left + 66;
+  left := FLastRect.Left + 74;
   right := FLastRect.Right - 16;
   if right = left then Exit(FXMin);
   Result := FXMin + (px - left) / (right - left) * (FXMax - FXMin);
@@ -434,8 +441,8 @@ end;
 
 function TPlot.XToPix(x: Double): Integer;
 begin
-  Result := FLastRect.Left + 66 + Round((x - FXMin) / (FXMax - FXMin) *
-            (FLastRect.Right - 16 - (FLastRect.Left + 66)));
+  Result := FLastRect.Left + 74 + Round((x - FXMin) / (FXMax - FXMin) *
+            (FLastRect.Right - 16 - (FLastRect.Left + 74)));
 end;
 
 function TPlot.YToPix(y: Double): Integer;

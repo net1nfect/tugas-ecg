@@ -7,8 +7,6 @@ program ECGAnalyzer;
 uses
   Interfaces, Forms, uMainForm;
 
-{$R *.res}
-
 begin
   RequireDerivedFormResource := True;
   Application.Scaled := True;

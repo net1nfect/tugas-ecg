@@ -90,6 +90,7 @@ type
     procedure BuildUI;
     function  SelectedSignal: TDoubleArray;
     procedure UpdateDataLabels;
+    procedure LoadFile(const fn: string);
     procedure PlotRaw;
     procedure RunPipeline(showErrors: Boolean);
     procedure Log(const s: string);
@@ -98,6 +99,17 @@ type
     function  ReadFloat(ed: TEdit; def: Double): Double;
     function  ReadInt(ed: TEdit; def: Integer): Integer;
     procedure SavePlotDialog(plot: TPlot; const defName: string);
+    function  NewLabel(AParent: TWinControl; AX, AY: Integer;
+                       const ACap: string): TLabel;
+    function  NewEdit(AParent: TWinControl; AX, AY, AW: Integer;
+                      const AVal: string): TEdit;
+    function  NewButton(AParent: TWinControl; AX, AY, AW, AH: Integer;
+                        const ACap: string; AHandler: TNotifyEvent): TButton;
+    function  NewCheck(AParent: TWinControl; AX, AY: Integer;
+                       const ACap: string; AChecked: Boolean): TCheckBox;
+    function  NewCombo(AParent: TWinControl; AX, AY, AW: Integer): TComboBox;
+    function  NewMemo(AParent: TWinControl; AX, AY, AW, AH: Integer): TMemo;
+    function  NewPanel(AParent: TWinControl; AAlign: TAlign; ASize: Integer): TPanel;
     procedure ButtonOpenClick(Sender: TObject);
     procedure ButtonApplyFsClick(Sender: TObject);
     procedure ButtonPlotClick(Sender: TObject);
@@ -113,6 +125,12 @@ var
   MainForm: TMainForm;
 
 implementation
+
+{$IFDEF FPC}
+  {$R *.lfm}
+{$ELSE}
+  {$R *.dfm}
+{$ENDIF}
 
 const
   CLR_IN    = TColor($00606060);
@@ -168,6 +186,28 @@ begin
   FData := TECGData.Create;
   FQRS := nil;
   BuildUI;
+  { opsional: file CSV bisa diberikan lewat command line
+      ECGAnalyzer data.csv            -> buka file
+      ECGAnalyzer data.csv demo       -> hitung DFT, MAV, BPF, lalu tampilkan tab HR
+      ECGAnalyzer data.csv tab=2      -> buka file lalu pilih tab ke-2 }
+  if (ParamCount > 0) and FileExists(ParamStr(1)) then
+    LoadFile(ParamStr(1));
+  if ParamCount >= 2 then
+  begin
+    if ParamStr(2) = 'demo' then
+    begin
+      if FData.N > 0 then
+      begin
+        ButtonDftClick(nil);
+        ButtonMavClick(nil);
+        ButtonFiltClick(nil);
+        RunPipeline(True);
+        FPages.ActivePageIndex := 4;
+      end;
+    end
+    else if Copy(ParamStr(2), 1, 4) = 'tab=' then
+      FPages.ActivePageIndex := StrToIntDef(Copy(ParamStr(2), 5, 3), 0);
+  end;
 end;
 
 destructor TMainForm.Destroy;
@@ -290,11 +330,15 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Input CSV';
 
-  pnl := NewPanel(tab, alLeft, 390);
+  pnl := NewPanel(tab, alLeft, 440);
   NewButton(pnl, 14, 14, 220, 30, 'Buka File CSV (.csv)', @ButtonOpenClick);
   lblFileName := NewLabel(pnl, 14, 56, 'File: (belum ada)');
   lblInfo := NewLabel(pnl, 14, 80, 'Jumlah data: -');
   lblFsNote := NewLabel(pnl, 14, 104, '');
+  lblFsNote.AutoSize := False;
+  lblFsNote.Width := 400;
+  lblFsNote.WordWrap := True;
+  lblFsNote.Height := 34;
   lblFsNote.Font.Color := TColor($000080C0);
 
   NewLabel(pnl, 14, 140, 'Frekuensi sampling Fs (Hz):');
@@ -303,8 +347,8 @@ begin
 
   NewLabel(pnl, 14, 176, 'Kanal sinyal:');
   cbChannel := NewCombo(pnl, 130, 172, 240);
-  cbChannel.Items.Add('adc_centered (kolom 3 - sinyal ECG)');
-  cbChannel.Items.Add('adc_raw (kolom 2 - ADC mentah)');
+  cbChannel.Items.Add('adc_centered (sinyal ECG)');
+  cbChannel.Items.Add('adc_raw (ADC mentah)');
   cbChannel.ItemIndex := 0;
 
   NewButton(pnl, 14, 212, 220, 30, 'Plot Sinyal', @ButtonPlotClick);
@@ -319,7 +363,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Analisis Frekuensi';
 
-  pnl := NewPanel(tab, alLeft, 390);
+  pnl := NewPanel(tab, alLeft, 440);
   NewLabel(pnl, 14, 14, 'Target DFT:');
   cbTarget := NewCombo(pnl, 14, 36, 330);
   cbTarget.Items.Add('Semua sinyal (All ECG)');
@@ -345,7 +389,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'MAV filter';
 
-  pnl := NewPanel(tab, alLeft, 390);
+  pnl := NewPanel(tab, alLeft, 440);
   NewLabel(pnl, 14, 14, 'Panjang jendela MAV (M, sampel):');
   edMav := NewEdit(pnl, 260, 10, 90, '5');
   NewButton(pnl, 14, 50, 220, 30, 'Proses MAV', @ButtonMavClick);
@@ -361,7 +405,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Filter BPF';
 
-  pnl := NewPanel(tab, alLeft, 390);
+  pnl := NewPanel(tab, alLeft, 440);
   NewLabel(pnl, 14, 14, 'Jenis filter:');
   cbFiltKind := NewCombo(pnl, 150, 10, 220);
   cbFiltKind.Items.Add(FilterKindNames[ftLPF]);
@@ -404,9 +448,9 @@ begin
   { ---------------- Tab 5: Deteksi QRS & HR ---------------- }
   tab := TTabSheet.Create(FPages);
   tab.PageControl := FPages;
-  tab.Caption := 'Deteksi QRS & HR';
+  tab.Caption := 'Deteksi QRS + HR';
 
-  pnl := NewPanel(tab, alLeft, 390);
+  pnl := NewPanel(tab, alLeft, 440);
   NewLabel(pnl, 14, 14, 'MAV pra-filter (sampel):');
   edPreMav := NewEdit(pnl, 260, 10, 90, '3');
   NewLabel(pnl, 14, 46, 'MAV envelope (sampel):');
@@ -489,15 +533,33 @@ end;
 procedure TMainForm.UpdateDataLabels;
 begin
   lblFileName.Caption := 'File: ' + ExtractFileName(FData.FileName);
-  lblInfo.Caption := Format('Jumlah data: %d sampel   |   durasi: %.2f s   |   Fs dipakai: %.2f Hz',
+  lblInfo.Caption := Format('N = %d sampel  |  %.2f s  |  Fs = %.2f Hz',
     [FData.N, FData.Duration, FData.Fs]);
   if FData.TimeJumps > 0 then
     lblFsNote.Caption := Format('Catatan: kolom waktu tidak konsisten (%d lompatan). ' +
       'Estimasi dari kolom waktu = %.2f Hz, jadi Fs diisi manual.', [FData.TimeJumps, FData.FsFromTime])
   else if FData.FsFromTime > 0 then
-    lblFsNote.Caption := Format('Estimasi dari kolom waktu: %.2f Hz', [FData.FsFromTime])
+    lblFsNote.Caption := Format('Est. dari kolom waktu: %.2f Hz', [FData.FsFromTime])
   else
     lblFsNote.Caption := '';
+end;
+
+procedure TMainForm.LoadFile(const fn: string);
+begin
+  if not FileExists(fn) then Exit;
+  FData.LoadCSV(fn);
+  if FData.N = 0 then
+  begin
+    ShowMessage('File CSV tidak berisi data yang bisa dibaca.');
+    Exit;
+  end;
+  edFs.Text := FormatFloat('0.###', FData.Fs);
+  UpdateDataLabels;
+  FreeAndNil(FQRS);
+  RunPipeline(False);
+  PlotRaw;
+  Log(Format('Dimuat %d sampel dari %s. Fs = %.2f Hz.', [FData.N,
+    ExtractFileName(FData.FileName), FData.Fs]));
 end;
 
 procedure TMainForm.PlotRaw;
@@ -553,19 +615,7 @@ begin
     dlg.Filter := 'File CSV (*.csv)|*.csv|Semua file (*.*)|*.*';
     dlg.Title := 'Pilih file data ECG (CSV)';
     if not dlg.Execute then Exit;
-    FData.LoadCSV(dlg.FileName);
-    if FData.N = 0 then
-    begin
-      ShowMessage('File CSV tidak berisi data yang bisa dibaca.');
-      Exit;
-    end;
-    edFs.Text := FormatFloat('0.###', FData.Fs);
-    UpdateDataLabels;
-    FreeAndNil(FQRS);
-    RunPipeline(False);
-    PlotRaw;
-    Log(Format('Dimuat %d sampel dari %s. Fs = %.2f Hz.', [FData.N,
-      ExtractFileName(FData.FileName), FData.Fs]));
+    LoadFile(dlg.FileName);
   finally
     dlg.Free;
   end;
@@ -605,7 +655,7 @@ var
   x, tplP, tplQ, tplT: TDoubleArray;
   f1, m1, f2, m2, f3, m3, f4, m4: TDoubleArray;
   fs: Double;
-  sl: TStringList;
+  sl: TStrings;
   fAll, fP, fQ, fT: Double;
 begin
   if FData.N = 0 then
@@ -679,6 +729,7 @@ begin
   sl.Add('');
   sl.Add('Resolusi frekuensi: ' + FormatFloat('0.000', fs / 256) + ' Hz (FFT 256 titik)');
   sl.Add('Template P/QRS/T = rata-rata semua beat hasil deteksi pipeline.');
+
   sl.EndUpdate;
   Log('DFT selesai.');
 end;
@@ -717,7 +768,7 @@ var
   m, kind, i, taps: Integer;
   fc1, fc2, fs: Double;
   tt, hn: TDoubleArray;
-  sl: TStringList;
+  sl: TStrings;
 begin
   if FData.N = 0 then
   begin
@@ -792,7 +843,7 @@ var
   x: TDoubleArray;
   i: Integer;
   tt, thrLine: TDoubleArray;
-  sl: TStringList;
+  sl: TStrings;
 begin
   if FData.N < 16 then Exit;
   x := SelectedSignal;
