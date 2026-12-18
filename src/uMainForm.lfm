@@ -1,0 +1,11 @@
+object MainForm: TMainForm
+  Left = 0
+  Height = 900
+  Top = 0
+  Width = 1500
+  Caption = 'ECG DSP Analyzer'
+  ClientHeight = 900
+  ClientWidth = 1500
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+end

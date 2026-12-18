@@ -1,0 +1,326 @@
+unit Unit1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ComCtrls, VCLTee.TeEngine,
+  VCLTee.Series, Vcl.ExtCtrls, VCLTee.TeeProcs, VCLTee.Chart, Vcl.StdCtrls;
+
+const
+  MAX_DATA = 5000;
+
+type
+  TForm1 = class(TForm)
+    PageControl1: TPageControl;
+    TabSheet1: TTabSheet;
+    TabSheet2: TTabSheet;
+    GroupBox1: TGroupBox;
+    Button1: TButton;
+    Label2: TLabel;
+    Label3: TLabel;
+    ChartAllECG: TChart;
+    OpenDialog1: TOpenDialog;
+    Series1: TLineSeries;
+    GroupBox2: TGroupBox;
+    Button2: TButton;
+    Chart1: TChart;
+    Series2: TLineSeries;
+    TabSheet3: TTabSheet;
+    GroupBox3: TGroupBox;
+    Edit1: TEdit;
+    Button5: TButton;
+    Chart2: TChart;
+    Series5: TLineSeries;
+    Button3: TButton;
+    Button4: TButton;
+    Series3: TLineSeries;
+    Series4: TLineSeries;
+    TabSheet4: TTabSheet;
+    GroupBox4: TGroupBox;
+    ComboBox1: TComboBox;
+    Edit2: TEdit;
+    Edit3: TEdit;
+    Edit4: TEdit;
+    Button6: TButton;
+    Chart3: TChart;
+    Series6: TLineSeries;
+    procedure Button1Click(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
+    procedure Button3Click(Sender: TObject);
+    procedure Button4Click(Sender: TObject);
+    procedure Button5Click(Sender: TObject);
+    procedure Button6Click(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+    t  : array[0..MAX_DATA] of Extended; // waktu (detik)
+    x  : array[0..MAX_DATA] of Extended; // sinyal input utama (adc_centered)
+    y_mav : array[0..MAX_DATA] of Extended; // <-- TAMBAHKAN BARIS INI
+    y_bpf : array[0..MAX_DATA] of Extended; // Menyimpan hasil Band Pass Filter
+    N  : Integer;                        // jumlah data
+    fs : Extended;                       // frekuensi sampling
+    procedure HasilDFT(sinyal: array of Extended; total_data: Integer; Grafik: TLineSeries);
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.dfm}
+{$R-}
+
+// =========================================================================
+// TABSHEET 1: LOAD CSV & PLOT SINYAL INPUT (x)
+// =========================================================================
+procedure TForm1.Button1Click(Sender: TObject);
+var
+  DaftarBaris, PotongKolom: TStringList;
+  i: Integer;
+begin
+  OpenDialog1.Filter := 'File CSV (*.csv)|*.csv';
+  if not OpenDialog1.Execute then Exit; // Batal jika user tidak memilih file
+
+  Series1.Clear;
+  N := 0;
+  fs := 150; // Tetapkan kecepatan rekam 150 Hz
+
+  DaftarBaris := TStringList.Create;
+  PotongKolom := TStringList.Create;
+  PotongKolom.Delimiter := ';';
+  PotongKolom.StrictDelimiter := True;
+
+  try
+    DaftarBaris.LoadFromFile(OpenDialog1.FileName);
+
+    // Baca data mulai dari baris ke-2 (indeks 1) sampai selesai
+    for i := 1 to DaftarBaris.Count - 1 do
+    begin
+      if Trim(DaftarBaris[i]) = '' then Continue; // Lewati baris kosong
+      PotongKolom.DelimitedText := DaftarBaris[i];
+
+      if PotongKolom.Count >= 3 then
+      begin
+        t[N] := N / fs;                        // Hitung waktu (detik) pakai 150 Hz
+        x[N] := StrToFloat(PotongKolom[2]);    // Ambil angka sinyal ECG (kolom ke-3)
+
+        Series1.AddXY(t[N], x[N]);             // Gambar ke grafik
+        Inc(N);
+        if N >= MAX_DATA then Break;
+      end;
+    end;
+
+    Label2.Caption := 'Jumlah Data: ' + IntToStr(N) + ' sampel';
+    Label3.Caption := 'Frekuensi Sampling (Fs): 150 Hz';
+  finally
+    PotongKolom.Free;
+    DaftarBaris.Free;
+  end;
+end;
+
+
+// =========================================================================
+// RUMUS DFT
+// =========================================================================
+procedure TForm1.HasilDFT(sinyal: array of Extended; total_data: Integer; Grafik: TLineSeries);
+var
+  k, i: Integer;
+  nilai_cos, nilai_sin, tinggi_grafik, frekuensi: Extended;
+begin
+  Grafik.Clear;
+
+  for k := 0 to Round(total_data / 2) do
+  begin
+    nilai_cos := 0;
+    nilai_sin := 0;
+
+    for i := 0 to total_data - 1 do
+    begin
+      nilai_cos := nilai_cos + Cos(2 * pi * k * i / total_data) * sinyal[i];
+      nilai_sin := nilai_sin - Sin(2 * pi * k * i / total_data) * sinyal[i];
+    end;
+
+    frekuensi     := k * fs / total_data;
+    tinggi_grafik := Sqrt(Sqr(nilai_cos) + Sqr(nilai_sin));
+
+    Grafik.AddXY(frekuensi, tinggi_grafik);
+  end;
+
+  Chart1.LeftAxis.Automatic := True;
+  Chart1.BottomAxis.Automatic := True;
+  Chart1.Repaint;
+end;
+
+// =========================================================================
+// TOMBOL 2: CARI FREKUENSI GELOMBANG P
+// =========================================================================
+procedure TForm1.Button2Click(Sender: TObject);
+var
+  i: Integer;
+  potongan_P: array[0..300] of Extended;
+begin
+  if N = 0 then Exit;
+
+  for i := 0 to 299 do
+  begin
+    if (i >= 0) and (i <= 11) then
+      potongan_P[i] := x[i]
+    else
+      potongan_P[i] := 0;
+  end;
+
+  HasilDFT(potongan_P, 300, Series2);
+end;
+
+// =========================================================================
+// TOMBOL 3: CARI FREKUENSI KOMPLEKS QRS
+// =========================================================================
+procedure TForm1.Button3Click(Sender: TObject);
+var
+  i: Integer;
+  potongan_QRS: array[0..300] of Extended;
+begin
+  if N = 0 then Exit;
+
+  for i := 0 to 299 do
+  begin
+    if (i >= 12) and (i <= 21) then
+      potongan_QRS[i] := x[i]
+    else
+      potongan_QRS[i] := 0;
+  end;
+
+  HasilDFT(potongan_QRS, 300, Series3);
+end;
+
+// =========================================================================
+// TOMBOL 4: CARI FREKUENSI GELOMBANG T
+// =========================================================================
+procedure TForm1.Button4Click(Sender: TObject);
+var
+  i: Integer;
+  potongan_T: array[0..300] of Extended;
+begin
+  if N = 0 then Exit;
+
+  for i := 0 to 299 do
+  begin
+    if (i >= 22) and (i <= 42) then
+      potongan_T[i] := x[i]
+    else
+      potongan_T[i] := 0;
+  end;
+
+  HasilDFT(potongan_T, 300, Series4);
+end;
+
+// =========================================================================
+// TOMBOL 3: CARI FREKUENSI KOMPLEKS QRS
+// =========================================================================
+
+procedure TForm1.Button5Click(Sender: TObject);
+var
+  i, j, orde: Integer;
+  total: Extended;
+begin
+  if (N = 0) or (Trim(Edit1.Text) = '') then Exit;
+
+  orde := StrToInt(Edit1.Text);
+  Series5.Clear;
+
+  // Hitung rata-rata berjalan sepanjang nilai orde, lalu langsung gambar ke grafik
+  for i := orde to N - 1 do
+  begin
+    total := 0;
+    for j := 0 to orde - 1 do
+      total := total + x[i - j];
+
+    y_mav[i] := total / orde;
+    Series5.AddXY(t[i], y_mav[i]);
+  end;
+
+  Chart2.Repaint;
+end;
+
+procedure TForm1.Button6Click(Sender: TObject);
+var
+  i, n, M, idx: Integer;
+  ohm_l, ohm_h, w, h, temp: Extended;
+  hw: array[0..2000] of Extended;
+  maju: array[0..MAX_DATA] of Extended;
+begin
+  if N <= 0 then Exit;
+
+  M     := StrToInt(Edit2.Text);
+  ohm_l := 2 * pi * StrToFloat(Edit3.Text) / fs;
+  ohm_h := 2 * pi * StrToFloat(Edit4.Text) / fs;
+  Series6.Clear;
+
+  if M > 500 then M := 500;
+
+  // 1. Hitung koefisien filter BPF (hw)
+  for i := -M to M do
+  begin
+    case ComboBox1.ItemIndex of
+      0: w := 1;
+      1: w := 1 - Abs(i) / M;
+      2: w := 0.5 + 0.5 * Cos(i * pi / M);
+      3: w := 0.54 + 0.46 * Cos(i * pi / M);
+      4: w := 0.42 + 0.5 * Cos(i * pi / M) + 0.08 * Cos(2 * i * pi / M);
+    else w := 1;
+    end;
+
+    if i = 0 then h := (ohm_h - ohm_l) / pi
+    else h := (Sin(ohm_h * i) - Sin(ohm_l * i)) / (i * pi);
+
+    idx := i + M;
+    hw[idx] := h * w;
+  end;
+
+  // 2. Konvolusi Maju (Forward)
+  for n := 0 to N - 1 do
+  begin
+    temp := 0;
+    for i := 0 to 2 * M do
+    begin
+      idx := n - i;
+      if (idx >= 0) and (idx < N) then
+        temp := temp + hw[i] * y_mav[idx];
+    end;
+    maju[n] := temp;
+  end;
+
+  // 3. Konvolusi Mundur (Backward)
+  for n := N - 1 downto 0 do
+  begin
+    temp := 0;
+    for i := 0 to 2 * M do
+    begin
+      idx := n + i;
+      if (idx >= 0) and (idx < N) then
+        temp := temp + hw[i] * maju[idx];
+    end;
+    y_bpf[n] := temp;
+  end;
+
+  // 4. Gambar ke grafik secara MAJU (0 ke N-1) dengan mode cepat
+  Series6.BeginUpdate;
+  try
+    for n := 0 to N - 1 do
+      Series6.AddXY(t[n], y_bpf[n]);
+  finally
+    Series6.EndUpdate;
+  end;
+
+  Chart3.LeftAxis.Automatic := True;
+  Chart3.BottomAxis.Automatic := True;
+  Chart3.Repaint;
+end;
+
+
+
+
+end.
+

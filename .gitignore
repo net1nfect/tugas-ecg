@@ -1,0 +1,21 @@
+# artefak build Lazarus/FPC
+lib/
+*.o
+*.ppu
+*.compiled
+*.lps
+backup/
+# artefak build Delphi
+*.dcu
+*.exe
+*.dll
+*.identcache
+*.local
+*.dproj.local
+__history/
+__recovery/
+Win32/
+Win64/
+# lain-lain
+*.~*
+*.bak
