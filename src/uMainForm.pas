@@ -50,6 +50,7 @@ type
     FBox5       : TPlotView;
     FBox5b      : TPlotView;
     FPages      : TPageControl;
+    FSideW      : Integer;
     FStatus     : TLabel;
     { hasil-hasil }
     FHR         : Double;
@@ -316,7 +317,17 @@ var
   memo       : TMemo;
 begin
   Caption := 'ECG DSP Analyzer - Analisis Sinyal ECG (Delphi / Lazarus)';
-  SetBounds(60, 40, 1500, 900);
+  { ukuran mengikuti layar: laptop kecil / VM 1024x768 tetap tampil utuh }
+  if (Screen.Width < 1560) or (Screen.Height < 960) then
+  begin
+    FSideW := 330;
+    SetBounds(0, 0, Screen.Width, Screen.Height - 48);
+  end
+  else
+  begin
+    FSideW := 440;
+    SetBounds(60, 40, 1500, 900);
+  end;
   Position := poDesigned;
 
   FStatus := TLabel.Create(Self);
@@ -335,7 +346,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Input CSV';
 
-  pnl := NewPanel(tab, alLeft, 440);
+  pnl := NewPanel(tab, alLeft, FSideW);
   NewButton(pnl, 14, 14, 220, 30, 'Buka File CSV (.csv)', @ButtonOpenClick);
   lblFileName := NewLabel(pnl, 14, 56, 'File: (belum ada)');
   lblInfo := NewLabel(pnl, 14, 80, 'Jumlah data: -');
@@ -368,7 +379,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Analisis Frekuensi';
 
-  pnl := NewPanel(tab, alLeft, 440);
+  pnl := NewPanel(tab, alLeft, FSideW);
   NewLabel(pnl, 14, 14, 'Target DFT:');
   cbTarget := NewCombo(pnl, 14, 36, 330);
   cbTarget.Items.Add('Semua sinyal (All ECG)');
@@ -394,7 +405,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'MAV filter';
 
-  pnl := NewPanel(tab, alLeft, 440);
+  pnl := NewPanel(tab, alLeft, FSideW);
   NewLabel(pnl, 14, 14, 'Panjang jendela MAV (M, sampel):');
   edMav := NewEdit(pnl, 260, 10, 90, '5');
   NewButton(pnl, 14, 50, 220, 30, 'Proses MAV', @ButtonMavClick);
@@ -410,7 +421,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Filter BPF';
 
-  pnl := NewPanel(tab, alLeft, 440);
+  pnl := NewPanel(tab, alLeft, FSideW);
   NewLabel(pnl, 14, 14, 'Jenis filter:');
   cbFiltKind := NewCombo(pnl, 150, 10, 220);
   cbFiltKind.Items.Add(FilterKindNames[ftLPF]);
@@ -455,7 +466,7 @@ begin
   tab.PageControl := FPages;
   tab.Caption := 'Deteksi QRS + HR';
 
-  pnl := NewPanel(tab, alLeft, 440);
+  pnl := NewPanel(tab, alLeft, FSideW);
   NewLabel(pnl, 14, 14, 'MAV pra-filter (sampel):');
   edPreMav := NewEdit(pnl, 260, 10, 90, '3');
   NewLabel(pnl, 14, 46, 'MAV envelope (sampel):');

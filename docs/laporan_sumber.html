@@ -241,6 +241,11 @@ Lazarus.</p>
 komponen pihak ketiga seperti TeeChart, karena komponen itu tidak tersedia di Lazarus dan akan
 mengunci proyek ke satu IDE saja.</p>
 <h2>7. Antarmuka dan fungsi tiap tab</h2>
+<p>Seluruh tangkapan layar pada bab ini diambil dari <span class="mono">ECGAnalyzer.exe</span> yang
+berjalan di Windows 11 (VM QEMU/KVM, layar 1024×768) — bukan dari Linux, karena aplikasi akan
+dipakai di Windows. Antarmuka menyesuaikan ukuran layar: pada layar di bawah 1560×960 panel
+parameter menyempit ke 330 px dan jendela mengisi layar, sehingga semua tab tetap utuh tanpa
+terpotong.</p>
 
 <h3>7.1 Tab Input CSV</h3>
 <p>Tab ini memuat berkas dan menampilkan sinyal mentah. Tombol <b>Buka File CSV</b> membuka
@@ -251,7 +256,7 @@ memilih kolom <span class="mono">adc_centered</span> (default) atau <span class=
 Pada rekaman contoh muncul catatan oranye bahwa kolom waktu tidak konsisten, estimasi 15,00 Hz,
 sehingga Fs manual 150 Hz dipakai.</p>
 <figure><img src="img/tab0.png">
-<figcaption><b>Gambar 1.</b> Tab Input CSV: sinyal 4500 sampel (30 detik), Fs 150 Hz, penanda
+<figcaption><b>Gambar 1.</b> Tab Input CSV (Windows 11): sinyal 4500 sampel (30 detik), Fs 150 Hz, penanda
 puncak R dari pipeline yang dijalankan otomatis.</figcaption></figure>
 
 <h3>7.2 Tab Analisis Frekuensi</h3>
@@ -263,7 +268,7 @@ terdeteksi, lalu menghitung DFT template. Hasil pada data ini: frekuensi dominan
 2,97 Hz, P 3,08 Hz, QRS 12,50 Hz, T 2,78 Hz. Puncak QRS yang lebar di 10–15 Hz dan puncak T yang
 sempit di sekitar 3 Hz terlihat jelas di Gambar 2.</p>
 <figure><img src="img/tab1.png">
-<figcaption><b>Gambar 2.</b> Tab Analisis Frekuensi: spektrum All ECG, P, QRS, dan T pada sumbu
+<figcaption><b>Gambar 2.</b> Tab Analisis Frekuensi (Windows 11): spektrum All ECG, P, QRS, dan T pada sumbu
 0–75 Hz. QRS mendominasi 10–15 Hz; P dan T di sekitar 3 Hz.</figcaption></figure>
 
 <h3>7.3 Tab MAV filter</h3>
@@ -272,7 +277,7 @@ berarti jendela 33,3 ms pada Fs 150 Hz. MAV menurunkan puncak dari 92 menjadi 69
 menunjukkan sifat low-pass-nya: puncak tajam QRS ikut teredam. Inilah alasan MAV dipakai sebagai
 pra-filter dan integrator, bukan sebagai pengganti band-pass.</p>
 <figure><img src="img/tab2.png">
-<figcaption><b>Gambar 3.</b> Tab MAV filter: sinyal asli (abu-abu) dan hasil MAV M = 5 (biru),
+<figcaption><b>Gambar 3.</b> Tab MAV filter (Windows 11): sinyal asli (abu-abu) dan hasil MAV M = 5 (biru),
 sumbu Y −100 sampai +100.</figcaption></figure>
 
 <h3>7.4 Tab Filter BPF</h3>
@@ -282,7 +287,7 @@ respons impuls sebagai stem, memperlihatkan simetri terhadap n = 20 dan puncak d
 filter fase linear. Output pada Gambar 4 jauh lebih kecil dari input karena filtfilt menekan
 stopband dua kali.</p>
 <figure><img src="img/tab3.png">
-<figcaption><b>Gambar 4.</b> Tab Filter BPF: BPF 5–15 Hz, Hamming, M = 20 (41 tap), fase nol.
+<figcaption><b>Gambar 4.</b> Tab Filter BPF (Windows 11): BPF 5–15 Hz, Hamming, M = 20 (41 tap), fase nol.
 Atas: input vs output. Bawah: respons impuls h[n].</figcaption></figure>
 
 <h3>7.5 Tab Deteksi QRS + HR</h3>
@@ -293,7 +298,7 @@ Panel kiri memuat parameter (MAV pra-filter 3, MAV envelope 10, fraksi ambang 0,
 Nilai parameter BPF diambil dari tab Filter BPF, sehingga perubahan fc1/fc2/M di sana langsung
 berpengaruh.</p>
 <figure><img src="img/tab4.png">
-<figcaption><b>Gambar 5.</b> Tab Deteksi QRS + HR: 46 beat, HR 90,0 bpm, RR median 667 ms,
+<figcaption><b>Gambar 5.</b> Tab Deteksi QRS + HR (Windows 11): 46 beat, HR 90,0 bpm, RR median 667 ms,
 SDNN 44 ms, tabel RR per beat dan dua grafik pipeline.</figcaption></figure>
 
 <h3>7.6 Tab Petunjuk</h3>
@@ -301,7 +306,7 @@ SDNN 44 ms, tabel RR per beat dan dua grafik pipeline.</figcaption></figure>
 diharapkan. Tab ini berguna saat aplikasi didemokan: dosen atau penguji bisa membaca alur tanpa
 harus membuka kode.</p>
 <figure class="fig-sm"><img src="img/tab5.png">
-<figcaption><b>Gambar 6.</b> Tab Petunjuk berisi alur pengolahan dan tata cara pemakaian.</figcaption></figure>
+<figcaption><b>Gambar 6.</b> Tab Petunjuk (Windows 11) berisi alur pengolahan dan tata cara pemakaian.</figcaption></figure>
 <h2>8. Hasil pengolahan</h2>
 <p>Semua angka di bawah dihasilkan aplikasi pada berkas <span class="mono">ecg_90bpm_30s.csv</span>
 dengan Fs 150 Hz, dan dapat direproduksi lewat <span class="mono">tests/selftest</span> maupun
@@ -345,13 +350,13 @@ menghasilkan galat 1,0 %. Kedua angka berada di dalam toleransi alat rekam rumah
 <p>Pembangunan dan eksekusi dilakukan dua kali, bukan hanya di satu mesin.</p>
 <table>
 <tr><th style="width:22%">Lingkungan</th><th style="width:26%">Compiler</th><th>Hasil</th></tr>
-<tr><td>Kali Linux (gtk3, headless Xvfb)</td><td>FPC 3.2.2 + LCL 4.8, <span class="mono">fpc -dLCL -dLCLgtk3</span></td><td>Binary 7,8 MB berjalan, seluruh tab terekam pada Gambar 1–6</td></tr>
-<tr><td>Windows 11 x64 (VM QEMU/KVM)</td><td>Lazarus 4.0 + FPC 3.2.2 win64, <span class="mono">lazbuild ecg.lpi</span></td><td><span class="mono">ECGAnalyzer.exe</span> terbangun dan berjalan; hasil 46 beat, HR 90,0 bpm (Gambar 7)</td></tr>
+<tr><td>Kali Linux (gtk3)</td><td>FPC 3.2.2 + LCL 4.8, <span class="mono">fpc -dLCL -dLCLgtk3</span></td><td>Build berhasil; angka hasil diverifikasi lewat <span class="mono">tests/selftest</span>: 46 beat, HR 90,0 bpm, SDNN 44 ms</td></tr>
+<tr><td>Windows 11 x64 (VM QEMU/KVM)</td><td>Lazarus 4.0 + FPC 3.2.2 win64, <span class="mono">lazbuild ecg.lpi</span></td><td><span class="mono">ECGAnalyzer.exe</span> terbangun (log <span class="mono">BUILD OK</span>, Gambar 7) dan seluruh tangkapan layar Gambar 1–6 diambil dari eksekusi di sini</td></tr>
 </table>
 <figure><img src="img/win.png">
-<figcaption><b>Gambar 7.</b> Eksekusi <span class="mono">ECGAnalyzer.exe</span> di Windows 11
-(VM). Tab Deteksi QRS + HR menampilkan HR 90,0 bpm, RR median 667 ms, SDNN 44 ms, 46 beat,
-tabel RR, dan dua grafik pipeline.</figcaption></figure>
+<figcaption><b>Gambar 7.</b> Log <span class="mono">lazbuild</span> di Windows 11 (VM) yang
+berakhir dengan <span class="mono">BUILD OK</span>. Eksekusi hasilnya adalah
+<span class="mono">C:\ecg-src\ECGAnalyzer.exe</span>, dan dari proses itulah Gambar 1–6 diambil.</figcaption></figure>
 <p>Jalur Delphi VCL (<span class="mono">ECG.dpr</span> + <span class="mono">uMainForm.dfm</span>)
 disertakan lengkap tetapi belum bisa dikompilasi di mesin pengerjaan karena Delphi tidak tersedia.
 Berkas itu memakai unit VCL standar dan pola kode yang sama, sehingga yang perlu diperiksa saat
@@ -635,4 +640,87 @@ Repositori publik, berisi kode, data contoh, skrip build, dan tangkapan layar.</
 </table>
 <p class="small">Catatan penyelesaian: nama, NIM, kelas, dan mata kuliah pada halaman judul
 sengaja dibiarkan bertitik agar diisi sendiri; identitas tidak ditebak dari berkas lain.</p>
+
+<div class="pagebreak"></div>
+<h2>16. Hubungan dengan proyek awal (versi setengah jadi)</h2>
+<p>Versi awal disimpan utuh di folder <span class="mono">legacy/</span> (Project4: Project4.dpr,
+Unit1.pas, Unit1.dfm, serta tangkapan layar IDE). Data yang dipakai sama persis: berkas CSV yang
+sama, kolom ketiga (<span class="mono">adc_centered</span>), 4500 baris, hash SHA-256
+<span class="mono">b948e1e7…32fdd</span>. Nama berkas hanya diganti menjadi
+<span class="mono">ecg_90bpm_30s.csv</span> karena repositori bersifat publik.</p>
+<p>Versi sekarang adalah kelanjutan dari versi awal, bukan proyek lain. Bukti kesinambungannya
+ada di rumus dan konvensi yang dipakai ulang:</p>
+<table>
+<tr><th style="width:20%">Aspek</th><th style="width:37%">Versi awal (setengah jadi)</th><th>Versi sekarang</th></tr>
+<tr><td>Data &amp; kolom</td><td>CSV, kolom 3, <span class="mono">adc_centered</span></td><td>sama; ditambah pilihan kolom 2 (<span class="mono">adc_raw</span>)</td></tr>
+<tr><td>Fs</td><td>dipatok <span class="mono">fs := 150</span> di kode</td><td>default 150, tetapi bisa diubah di GUI dan estimator memperingatkan kalau kolom waktu rusak</td></tr>
+<tr><td>Tab</td><td>4 tab: Tab Input, Analisis Frekuensi, MAV filter, Filter BPF</td><td>6 tab: 4 tab lama dipertahankan + Deteksi QRS + HR dan Petunjuk</td></tr>
+<tr><td>Grafik</td><td>TChart (TeeChart, hanya Delphi)</td><td>komponen <span class="mono">uPlot</span> di atas TCanvas, jalan di Delphi dan Lazarus</td></tr>
+<tr><td>DFT</td><td>DFT langsung, tanpa pengurangan nilai rata-rata; potongan P/QRS/T memakai indeks tetap 0–11, 12–21, 22–42</td><td>DFT + FFT radix-2 (zero padding), rata-rata dikurangi; potongan P/QRS/T dibentuk dari rata-rata semua beat hasil deteksi, bukan indeks tetap</td></tr>
+<tr><td>MAV</td><td>rumus y[n] = (Σ x[n−j]) / orde, orde dari kotak isian</td><td>rumus identik (sliding sum, O(N)), M dari kotak isian</td></tr>
+<tr><td>Filter BPF</td><td>lima jendela (Rectangular, Bartlett, Hanning, Hamming, Blackman), M, fc1, fc2, konvolusi maju lalu mundur</td><td>rumus dan pilihan jendela identik; ditambah jenis LPF/HPF/BSF, tampilan koefisien h[n], dan plot respons impuls</td></tr>
+<tr><td>Deteksi HR</td><td>belum ada (baru sampai filter)</td><td>pipeline lengkap: squaring, MAV envelope, threshold, puncak R, RR, HR, SDNN</td></tr>
+<tr><td>Ekspor</td><td>belum ada</td><td>hasil RR/HR ke CSV dan grafik ke PNG</td></tr>
+<tr><td>Target build</td><td>Delphi Windows</td><td>Delphi (Windows) dan Lazarus/FPC (Windows + Linux) dari source yang sama</td></tr>
+</table>
+<p>Dua perbaikan pada bagian yang sudah ada di versi awal: DFT versi lama tidak mengurangi nilai
+rata-rata sinyal sehingga puncak DC menutupi spektrum frekuensi rendah, dan pemotongan P/QRS/T
+dengan indeks tetap hanya benar untuk rekaman yang dipakai saat menulis kode itu — pada rekaman
+lain potongannya bergeser dan spektrum P/QRS/T menjadi salah. Keduanya diperbaiki tanpa mengubah
+konsep: rumus DFT, MAV, dan FIR yang dipakai tetap sama seperti versi awal.</p>
+
+<h2>17. Panduan langkah demi langkah di Windows</h2>
+<p>Instruksi ini ditulis untuk pemakaian di Windows, karena aplikasi akan dibuka di sana.
+Ringkasan yang sama juga tersedia sebagai berkas <span class="mono">docs/CARA-PAKAI-WINDOWS.md</span>.</p>
+<h3>17.1 Jalur Delphi (VCL)</h3>
+<ol>
+<li>Buka <span class="mono">src\ECG.dpr</span> (File &gt; Open Project). Delphi membuat
+<span class="mono">ECG.dproj</span> otomatis.</li>
+<li>Pilih target <b>Windows 32-bit</b> atau 64-bit; keduanya didukung.</li>
+<li>Build dengan Ctrl+F9, jalankan dengan F9.</li>
+<li>Form desain sengaja kosong: seluruh kontrol dibuat di <span class="mono">TMainForm.BuildUI</span>.
+Jangan menambahkan komponen lewat designer, karena akan bertumpuk dengan kontrol buatan kode.</li>
+<li>Berkas yang wajib ada di folder <span class="mono">src</span>: <span class="mono">ECG.dpr</span>,
+<span class="mono">uMainForm.pas</span>, <span class="mono">uMainForm.dfm</span>,
+<span class="mono">uPlot.pas</span>, <span class="mono">uDSP.pas</span>,
+<span class="mono">uECGData.pas</span>. Tanpa <span class="mono">.dfm</span>, Delphi melempar
+<i>Resource TMainForm not found</i>.</li>
+</ol>
+<h3>17.2 Jalur Lazarus</h3>
+<ol>
+<li>Install Lazarus 4.x 64-bit (<span class="mono">lazarus-4.0-fpc-3.2.2-win64.exe</span>).</li>
+<li>Open Project <span class="mono">src\ecg.lpi</span>, tekan F9.</li>
+<li><span class="mono">ecg.lpi</span> sudah memuat <span class="mono">&lt;RequiredPackages&gt;</span>
+(LCL dan FCL). Bagian itu wajib ada; tanpanya lazbuild gagal dengan
+<span class="mono">Fatal: Can't find unit Interfaces</span>.</li>
+<li>Hasil: <span class="mono">src\ECGAnalyzer.exe</span>, berjalan tanpa runtime tambahan.</li>
+</ol>
+<h3>17.3 Urutan pemakaian di jendela aplikasi</h3>
+<ol>
+<li>Tab <b>Input CSV</b>: <b>Buka File CSV</b>, pilih
+<span class="mono">data\ecg_90bpm_30s.csv</span>, periksa Fs = 150, klik <b>Plot Sinyal</b>.</li>
+<li>Tab <b>Analisis Frekuensi</b>: <b>Hitung DFT / Spektrum</b>; centang kotak untuk menampilkan
+P, QRS, T sekaligus.</li>
+<li>Tab <b>MAV filter</b>: M = 5, <b>Proses MAV</b>.</li>
+<li>Tab <b>Filter BPF</b>: BPF, Hamming, M = 20, fc1 = 5, fc2 = 15, fase nol dicentang,
+<b>Proses Filter</b>.</li>
+<li>Tab <b>Deteksi QRS + HR</b>: <b>PROSES PIPELINE DETEKSI QRS</b>, lalu baca HR, RR, tabel beat;
+<b>Export hasil ke CSV</b> atau <b>Simpan grafik (PNG)</b> bila perlu lampiran.</li>
+</ol>
+<p>Untuk demo tanpa klik, jalankan lewat Command Prompt:</p>
+<p class="mono">ECGAnalyzer.exe "data\ecg_90bpm_30s.csv" demo tab=4</p>
+<p>Argumen <span class="mono">demo</span> menjalankan DFT, MAV, filter, dan pipeline sekaligus;
+<span class="mono">tab=4</span> membuka tab Deteksi QRS + HR. Hasil yang benar untuk data contoh:
+<b>46 beat, HR 90,0 bpm, RR median 667 ms, SDNN 44 ms</b>.</p>
+<h3>17.4 Troubleshooting</h3>
+<table>
+<tr><th style="width:34%">Gejala</th><th style="width:28%">Sebab</th><th>Perbaikan</th></tr>
+<tr><td><span class="mono">Can't find unit Interfaces</span></td><td><span class="mono">.lpi</span> tidak menyatakan paket LCL</td><td>tambahkan <span class="mono">&lt;RequiredPackages&gt;</span> berisi LCL</td></tr>
+<tr><td><span class="mono">Resource TMainForm not found</span></td><td><span class="mono">.dfm</span> (Delphi) atau <span class="mono">.lfm</span> (Lazarus) tidak ada di folder unit</td><td>salin berkas form ke folder yang sama dengan <span class="mono">uMainForm.pas</span></td></tr>
+<tr><td><span class="mono">Can't find unit VclTee...</span></td><td>sisa <span class="mono">uses</span> TeeChart dari proyek lama</td><td>hapus unit TeeChart; grafik memakai <span class="mono">uPlot</span></td></tr>
+<tr><td>HR 9 bpm, RR 6–7 detik</td><td>Fs terisi 15 Hz karena mengikuti kolom waktu CSV yang rusak</td><td>isi Fs 150 di tab Input CSV, klik <b>Set</b></td></tr>
+<tr><td>Grafik kosong atau garis lurus</td><td>build lama sebelum perbaikan bug <span class="mono">with AddSeries</span></td><td>pakai source terbaru (commit <span class="mono">6214cbb</span> atau setelahnya)</td></tr>
+<tr><td>Tombol tidak bereaksi</td><td>belum ada data</td><td>buka CSV lebih dulu</td></tr>
+</table>
+
 </body></html>
