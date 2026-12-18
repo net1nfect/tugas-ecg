@@ -3,6 +3,7 @@ program ECGAnalyzer;
   Project > Open Project -> ecg.lpi }
 
 {$mode objfpc}{$H+}
+{$IFDEF MSWINDOWS}{$APPTYPE GUI}{$ENDIF}  { Windows: aplikasi GUI, bukan console }
 
 uses
   Interfaces, Forms, uMainForm;

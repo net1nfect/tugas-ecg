@@ -51,10 +51,14 @@
     <Target>
       <Filename Value="ECGAnalyzer"/>
       <UnitOutputDirectory Value="lib"/>
+      <Win32GUI Value="True"/>
     </Target>
     <SearchPaths>
       <OtherUnitFiles Value="."/>
     </SearchPaths>
+    <CustomOptions Count="1">
+      <Item1 Value="-WG"/>
+    </CustomOptions>
     <CodeGeneration>
       <SmartLinkUnit Value="True"/>
       <Optimizations>

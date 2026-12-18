@@ -20,3 +20,5 @@ Win64/
 *.~*
 *.bak
 /Laporan-ECG-Delphi.pdf
+/dist/
+/Tugas-ECG-Delphi.zip
