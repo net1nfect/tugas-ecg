@@ -75,6 +75,13 @@ Data `data/ecg_90bpm_30s.csv` (4500 sampel, Fs 150 Hz, 30 s, rekaman alat ECG 90
 - RR median 0.666 s
 
 
+## Laporan (PDF)
+
+`docs/Laporan-ECG-Delphi.pdf` — 23 halaman A4: dasar teori + pemetaan rumus ke kode,
+penjelasan tiap tab dengan tangkapan layar, hasil pengolahan, verifikasi Windows,
+catatan masalah teknis, dan bank soal simulasi tiga tingkat (rendah/sedang/tinggi)
+beserta jawaban. Sumber HTML: `docs/laporan_sumber.html`.
+
 ## Verifikasi di Windows 11 (VM)
 
 Build dan eksekusi sudah diuji di **Windows 11 x64** (VM QEMU, KVM) memakai

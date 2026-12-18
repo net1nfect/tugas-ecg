@@ -181,6 +181,8 @@ end;
 { ===================== TMainForm ===================== }
 
 constructor TMainForm.Create(AOwner: TComponent);
+var
+  i: Integer;
 begin
   inherited Create(AOwner);
   FData := TECGData.Create;
@@ -194,19 +196,22 @@ begin
     LoadFile(ParamStr(1));
   if ParamCount >= 2 then
   begin
-    if ParamStr(2) = 'demo' then
+    for i := 2 to ParamCount do
     begin
-      if FData.N > 0 then
+      if ParamStr(i) = 'demo' then
       begin
-        ButtonDftClick(nil);
-        ButtonMavClick(nil);
-        ButtonFiltClick(nil);
-        RunPipeline(True);
-        FPages.ActivePageIndex := 4;
-      end;
-    end
-    else if Copy(ParamStr(2), 1, 4) = 'tab=' then
-      FPages.ActivePageIndex := StrToIntDef(Copy(ParamStr(2), 5, 3), 0);
+        if FData.N > 0 then
+        begin
+          ButtonDftClick(nil);
+          ButtonMavClick(nil);
+          ButtonFiltClick(nil);
+          RunPipeline(True);
+          FPages.ActivePageIndex := 4;
+        end;
+      end
+      else if Copy(ParamStr(i), 1, 4) = 'tab=' then
+        FPages.ActivePageIndex := StrToIntDef(Copy(ParamStr(i), 5, 3), 0);
+    end;
   end;
 end;
 
@@ -656,6 +661,7 @@ var
   f1, m1, f2, m2, f3, m3, f4, m4: TDoubleArray;
   fs: Double;
   sl: TStrings;
+  PSx: TPlotSeries;
   fAll, fP, fQ, fT: Double;
 begin
   if FData.N = 0 then
@@ -694,22 +700,58 @@ begin
   FBox2.Plot.Clear;
   if chkAll.Checked then
   begin
-    with FBox2.Plot.AddSeries('All ECG', clMaroon) do begin X := f1; Y := m1; end;
-    with FBox2.Plot.AddSeries('P', clBlue) do begin X := f2; Y := m2; end;
-    with FBox2.Plot.AddSeries('QRS', clRed) do begin X := f3; Y := m3; end;
-    with FBox2.Plot.AddSeries('T', clGreen) do begin X := f4; Y := m4; end;
+    begin
+      PSx := FBox2.Plot.AddSeries('All ECG', clMaroon);
+      PSx.X := f1; PSx.Y := m1;
+    end;
+    begin
+      PSx := FBox2.Plot.AddSeries('P', clBlue);
+      PSx.X := f2; PSx.Y := m2;
+    end;
+    begin
+      PSx := FBox2.Plot.AddSeries('QRS', clRed);
+      PSx.X := f3; PSx.Y := m3;
+    end;
+    begin
+      PSx := FBox2.Plot.AddSeries('T', clGreen);
+      PSx.X := f4; PSx.Y := m4;
+    end;
   end
   else
     case cbTarget.ItemIndex of
-      0: with FBox2.Plot.AddSeries('All ECG', clMaroon) do begin X := f1; Y := m1; end;
-      1: with FBox2.Plot.AddSeries('Gelombang P', clBlue) do begin X := f2; Y := m2; end;
-      2: with FBox2.Plot.AddSeries('Kompleks QRS', clRed) do begin X := f3; Y := m3; end;
-      3: with FBox2.Plot.AddSeries('Gelombang T', clGreen) do begin X := f4; Y := m4; end;
+      0: begin
+      PSx := FBox2.Plot.AddSeries('All ECG', clMaroon);
+      PSx.X := f1; PSx.Y := m1;
+    end;
+      1: begin
+      PSx := FBox2.Plot.AddSeries('Gelombang P', clBlue);
+      PSx.X := f2; PSx.Y := m2;
+    end;
+      2: begin
+      PSx := FBox2.Plot.AddSeries('Kompleks QRS', clRed);
+      PSx.X := f3; PSx.Y := m3;
+    end;
+      3: begin
+      PSx := FBox2.Plot.AddSeries('Gelombang T', clGreen);
+      PSx.X := f4; PSx.Y := m4;
+    end;
       4: begin
-           with FBox2.Plot.AddSeries('All ECG', clMaroon) do begin X := f1; Y := m1; end;
-           with FBox2.Plot.AddSeries('P', clBlue) do begin X := f2; Y := m2; end;
-           with FBox2.Plot.AddSeries('QRS', clRed) do begin X := f3; Y := m3; end;
-           with FBox2.Plot.AddSeries('T', clGreen) do begin X := f4; Y := m4; end;
+           begin
+      PSx := FBox2.Plot.AddSeries('All ECG', clMaroon);
+      PSx.X := f1; PSx.Y := m1;
+    end;
+           begin
+      PSx := FBox2.Plot.AddSeries('P', clBlue);
+      PSx.X := f2; PSx.Y := m2;
+    end;
+           begin
+      PSx := FBox2.Plot.AddSeries('QRS', clRed);
+      PSx.X := f3; PSx.Y := m3;
+    end;
+           begin
+      PSx := FBox2.Plot.AddSeries('T', clGreen);
+      PSx.X := f4; PSx.Y := m4;
+    end;
          end;
     end;
   FBox2.Plot.SetYRange(0, VecMax(m3) * 1.05);
@@ -739,6 +781,7 @@ var
   x, y: TDoubleArray;
   m, i: Integer;
   tt: TDoubleArray;
+  PS0, PS1: TPlotSeries;
 begin
   if FData.N = 0 then
   begin
@@ -754,8 +797,10 @@ begin
   for i := 0 to FData.N - 1 do tt[i] := FData.TimeAt(i);
 
   FBox3.Plot.Clear;
-  with FBox3.Plot.AddSeries('Input', CLR_IN) do begin X := tt; Y := x; end;
-  with FBox3.Plot.AddSeries('MAV', CLR_MAV) do begin X := tt; Y := y; end;
+  PS0 := FBox3.Plot.AddSeries('Input', CLR_IN);
+  PS0.X := tt; PS0.Y := x;
+  PS1 := FBox3.Plot.AddSeries('MAV', CLR_MAV);
+  PS1.X := tt; PS1.Y := y;
   FBox3.Repaint;
   lblMavInfo.Caption := Format('MAV M = %d sampel (%.1f ms). Puncak input = %.2f, puncak MAV = %.2f',
     [m, m / FData.Fs * 1000, VecMax(x), VecMax(y)]);
@@ -768,6 +813,7 @@ var
   m, kind, i, taps: Integer;
   fc1, fc2, fs: Double;
   tt, hn: TDoubleArray;
+  PSx: TPlotSeries;
   sl: TStrings;
 begin
   if FData.N = 0 then
@@ -799,8 +845,14 @@ begin
   for i := 0 to FData.N - 1 do tt[i] := FData.TimeAt(i);
 
   FBox4.Plot.Clear;
-  with FBox4.Plot.AddSeries('Input', CLR_IN) do begin X := tt; Y := x; end;
-  with FBox4.Plot.AddSeries('Output', CLR_FILT) do begin X := tt; Y := y; end;
+  begin
+      PSx := FBox4.Plot.AddSeries('Input', CLR_IN);
+      PSx.X := tt; PSx.Y := x;
+    end;
+  begin
+      PSx := FBox4.Plot.AddSeries('Output', CLR_FILT);
+      PSx.X := tt; PSx.Y := y;
+    end;
   FBox4.Repaint;
 
   SetLength(hn, taps);
@@ -843,6 +895,7 @@ var
   x: TDoubleArray;
   i: Integer;
   tt, thrLine: TDoubleArray;
+  PSx: TPlotSeries;
   sl: TStrings;
 begin
   if FData.N < 16 then Exit;
