@@ -495,7 +495,7 @@ begin
 
   host := NewPanel(tab, alClient, 0);
   host2 := NewPanel(host, alTop, 380);
-  FBox5 := TPlotView.Create(host2, 'Sinyal BPF + penanda puncak R', 'waktu (detik)', 'amp');
+  FBox5 := TPlotView.Create(host2, 'ECG mentah vs BPF (QRS) + puncak R', 'waktu (detik)', 'amp');
   FBox5.StatusLabel := lblReadout5;
   FBox5b := TPlotView.Create(host, 'Envelope (hasil squaring + MAV) + threshold',
     'waktu (detik)', 'energi');
@@ -870,15 +870,11 @@ begin
   for i := 0 to taps - 1 do
     hn[i] := h[i];
   FBox4b.Plot.Clear;
-  with FBox4b.Plot.AddSeries('h[n]', clPurple, 1, psStem) do
-  begin
-    X := hn;
-    Y := h;
-  end;
   { sumbu x h[n] 0..taps-1 }
   tt := VecAlloc(taps);
   for i := 0 to taps - 1 do tt[i] := i;
-  FBox4b.Plot.Series[0].X := tt;
+  PSx := FBox4b.Plot.AddSeries('h[n]', clPurple, 1, psStem);
+  PSx.X := tt; PSx.Y := hn;
   FBox4b.Repaint;
 
   sl := memoFilt.Lines;
@@ -935,19 +931,24 @@ begin
   for i := 0 to FData.N - 1 do tt[i] := FData.TimeAt(i);
 
   FBox5.Plot.Clear;
-  with FBox5.Plot.AddSeries('Sinyal BPF', CLR_FILT) do begin X := tt; Y := FQRS.Filtered; end;
+  PSx := FBox5.Plot.AddSeries('ECG mentah', clGray);
+  PSx.X := tt; PSx.Y := x;
+  PSx := FBox5.Plot.AddSeries('BPF (kompleks QRS)', CLR_FILT);
+  PSx.X := tt; PSx.Y := FQRS.Filtered;
   FBox5.Plot.ClearMarkers;
   for i := 0 to High(FQRS.Peaks) do
     FBox5.Plot.AddMarker(FData.TimeAt(FQRS.Peaks[i]));
   FBox5.Repaint;
 
   FBox5b.Plot.Clear;
-  with FBox5b.Plot.AddSeries('Envelope', CLR_ENV) do begin X := tt; Y := FQRS.Envelope; end;
+  PSx := FBox5b.Plot.AddSeries('Envelope', CLR_ENV);
+  PSx.X := tt; PSx.Y := FQRS.Envelope;
   SetLength(thrLine, 2);
-  SetLength(tt, 2);
+  tt := VecAlloc(2);
   tt[0] := 0; tt[1] := FData.Duration;
   thrLine[0] := FQRS.Threshold; thrLine[1] := FQRS.Threshold;
-  with FBox5b.Plot.AddSeries('Threshold', clRed) do begin X := tt; Y := thrLine; end;
+  PSx := FBox5b.Plot.AddSeries('Threshold', clRed);
+  PSx.X := tt; PSx.Y := thrLine;
   FBox5b.Repaint;
 
   lblHR.Caption := Format('Heart Rate: %.1f bpm', [FQRS.HR]);

@@ -6,6 +6,10 @@ STATUS UJI (bukan klaim kosong):
   - Build project: 0 error (hanya hint), output src\ECG.exe (2.676.224 bytes)
   - Aplikasi jalan: 6 tab tampil, baca CSV, pipeline deteksi QRS
   - Hasil: Heart Rate 90,0 bpm | RR median 667 ms | mean 660 ms | SDNN 44 ms | 46 beat
+  - Tab "Input CSV"    : sinyal MENTAH (ECG mentah) + penanda puncak R
+  - Tab "Deteksi QRS"  : grafik "ECG mentah vs BPF (QRS) + puncak R"
+                         (2 kurva: abu-abu = mentah, biru = BPF/kompleks QRS)
+                         + envelope & threshold di grafik bawah
 
 CATATAN PENTING SOAL EDISI:
   Delphi/RAD Studio TRIAL TIDAK mendukung compile lewat command line
