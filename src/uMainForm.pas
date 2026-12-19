@@ -152,8 +152,8 @@ begin
   Box := TPaintBox.Create(AParent);
   Box.Parent := AParent;
   Box.Align := alClient;
-  Box.OnPaint := @PaintBoxPaint;
-  Box.OnMouseMove := @PaintBoxMouseMove;
+  Box.OnPaint := {$IFDEF FPC}@{$ENDIF}PaintBoxPaint;
+  Box.OnMouseMove := {$IFDEF FPC}@{$ENDIF}PaintBoxMouseMove;
 end;
 
 destructor TPlotView.Destroy;
@@ -347,7 +347,7 @@ begin
   tab.Caption := 'Input CSV';
 
   pnl := NewPanel(tab, alLeft, FSideW);
-  NewButton(pnl, 14, 14, 220, 30, 'Buka File CSV (.csv)', @ButtonOpenClick);
+  NewButton(pnl, 14, 14, 220, 30, 'Buka File CSV (.csv)', {$IFDEF FPC}@{$ENDIF}ButtonOpenClick);
   lblFileName := NewLabel(pnl, 14, 56, 'File: (belum ada)');
   lblInfo := NewLabel(pnl, 14, 80, 'Jumlah data: -');
   lblFsNote := NewLabel(pnl, 14, 104, '');
@@ -359,7 +359,7 @@ begin
 
   NewLabel(pnl, 14, 140, 'Frekuensi sampling Fs (Hz):');
   edFs := NewEdit(pnl, 220, 136, 90, '150');
-  NewButton(pnl, 318, 134, 60, 26, 'Set', @ButtonApplyFsClick);
+  NewButton(pnl, 318, 134, 60, 26, 'Set', {$IFDEF FPC}@{$ENDIF}ButtonApplyFsClick);
 
   NewLabel(pnl, 14, 176, 'Kanal sinyal:');
   cbChannel := NewCombo(pnl, 130, 172, 240);
@@ -367,7 +367,7 @@ begin
   cbChannel.Items.Add('adc_raw (ADC mentah)');
   cbChannel.ItemIndex := 0;
 
-  NewButton(pnl, 14, 212, 220, 30, 'Plot Sinyal', @ButtonPlotClick);
+  NewButton(pnl, 14, 212, 220, 30, 'Plot Sinyal', {$IFDEF FPC}@{$ENDIF}ButtonPlotClick);
   lblReadout1 := NewLabel(pnl, 14, 258, 'kursor: -');
 
   host := NewPanel(tab, alClient, 0);
@@ -390,7 +390,7 @@ begin
   cbTarget.ItemIndex := 0;
 
   chkAll := NewCheck(pnl, 14, 74, 'Tampilkan P, QRS, T sekaligus', True);
-  NewButton(pnl, 14, 104, 240, 30, 'Hitung DFT / Spektrum', @ButtonDftClick);
+  NewButton(pnl, 14, 104, 240, 30, 'Hitung DFT / Spektrum', {$IFDEF FPC}@{$ENDIF}ButtonDftClick);
 
   memoSpec := NewMemo(pnl, 14, 146, 360, 330);
   memoSpec.Lines.Add('Hasil akan muncul di sini.');
@@ -408,7 +408,7 @@ begin
   pnl := NewPanel(tab, alLeft, FSideW);
   NewLabel(pnl, 14, 14, 'Panjang jendela MAV (M, sampel):');
   edMav := NewEdit(pnl, 260, 10, 90, '5');
-  NewButton(pnl, 14, 50, 220, 30, 'Proses MAV', @ButtonMavClick);
+  NewButton(pnl, 14, 50, 220, 30, 'Proses MAV', {$IFDEF FPC}@{$ENDIF}ButtonMavClick);
   lblMavInfo := NewLabel(pnl, 14, 90, 'MAV belum dihitung.');
   lblReadout3 := NewLabel(pnl, 14, 120, 'kursor: -');
 
@@ -449,7 +449,7 @@ begin
   edFc2 := NewEdit(pnl, 150, 138, 70, '15');
 
   chkZero := NewCheck(pnl, 14, 172, 'Filter fase nol (maju-mundur)', True);
-  NewButton(pnl, 14, 200, 220, 30, 'Proses Filter', @ButtonFiltClick);
+  NewButton(pnl, 14, 200, 220, 30, 'Proses Filter', {$IFDEF FPC}@{$ENDIF}ButtonFiltClick);
 
   memoFilt := NewMemo(pnl, 14, 242, 360, 220);
   memoFilt.Lines.Add('Koefisien h[n] akan ditampilkan di sini.');
@@ -477,7 +477,7 @@ begin
   edMinDist := NewEdit(pnl, 260, 106, 90, '0.40');
 
   NewLabel(pnl, 14, 142, 'BPF memakai fc1/fc2/M/window dari tab "Filter BPF".');
-  NewButton(pnl, 14, 168, 260, 32, 'PROSES PIPELINE DETEKSI QRS', @ButtonPipelineClick);
+  NewButton(pnl, 14, 168, 260, 32, 'PROSES PIPELINE DETEKSI QRS', {$IFDEF FPC}@{$ENDIF}ButtonPipelineClick);
 
   lblHR := NewLabel(pnl, 14, 214, 'Heart Rate: -');
   lblHR.Font.Style := [fsBold];
@@ -486,8 +486,8 @@ begin
   lblRR := NewLabel(pnl, 14, 250, 'RR: -');
   lblRR.Font.Style := [fsBold];
 
-  NewButton(pnl, 14, 286, 180, 30, 'Export hasil ke CSV', @ButtonExportClick);
-  NewButton(pnl, 204, 286, 170, 30, 'Simpan grafik (PNG)', @ButtonSave5Click);
+  NewButton(pnl, 14, 286, 180, 30, 'Export hasil ke CSV', {$IFDEF FPC}@{$ENDIF}ButtonExportClick);
+  NewButton(pnl, 204, 286, 170, 30, 'Simpan grafik (PNG)', {$IFDEF FPC}@{$ENDIF}ButtonSave5Click);
 
   memoBeats := NewMemo(pnl, 14, 326, 360, 240);
   memoBeats.Lines.Add('Daftar RR interval & HR per beat akan muncul di sini.');

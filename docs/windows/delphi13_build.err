@@ -1,0 +1,29 @@
+﻿Checking project dependencies...
+Building ECG.dproj (Debug, Win32)
+brcc32 command line for "ECG.vrc"
+  c:\program files (x86)\embarcadero\studio\37.0\bin64\cgrc.exe -c65001 -= resinator.exe ECG.vrc -foECG.res 
+dcc32 command line for "ECG.dpr"
+  c:\program files (x86)\embarcadero\studio\37.0\bin\dcc32.exe -$O- -$W+ -$R+ -$Q+ --no-config -B -Q -TX.exe 
+  -AGenerics.Collections=System.Generics.Collections;Generics.Defaults=System.Generics.Defaults;WinTypes=Winapi.Windows;WinProcs=Winapi.Windows;
+  DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE -DDEBUG;;FRAMEWORK_VCL -I"c:\program files (x86)\embarcadero\studio\37.0\lib\Win32\release";
+  C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports;C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports\Win32;"c:\program files 
+  (x86)\embarcadero\studio\37.0\Imports";C:\Users\Public\Documents\Embarcadero\Studio\37.0\Dcp;"c:\program files (x86)\embarcadero\studio\37.0\include" 
+  -LEC:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl -LNC:\Users\Public\Documents\Embarcadero\Studio\37.0\Dcp -NSWinapi;System.Win;Data.Win;
+  Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap; -O"c:\program files 
+  (x86)\embarcadero\studio\37.0\lib\Win32\release";C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports;
+  C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports\Win32;"c:\program files (x86)\embarcadero\studio\37.0\Imports";
+  C:\Users\Public\Documents\Embarcadero\Studio\37.0\Dcp;"c:\program files (x86)\embarcadero\studio\37.0\include" -R"c:\program files 
+  (x86)\embarcadero\studio\37.0\lib\Win32\release";C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports;
+  C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports\Win32;"c:\program files (x86)\embarcadero\studio\37.0\Imports";
+  C:\Users\Public\Documents\Embarcadero\Studio\37.0\Dcp;"c:\program files (x86)\embarcadero\studio\37.0\include" -U"c:\program files 
+  (x86)\embarcadero\studio\37.0\lib\Win32\release";C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports;
+  C:\Users\researcher\Documents\Embarcadero\Studio\37.0\Imports\Win32;"c:\program files (x86)\embarcadero\studio\37.0\Imports";
+  C:\Users\Public\Documents\Embarcadero\Studio\37.0\Dcp;"c:\program files (x86)\embarcadero\studio\37.0\include" -K00400000 
+  -NBC:\Users\Public\Documents\Embarcadero\Studio\37.0\Dcp -NHC:\Users\Public\Documents\Embarcadero\Studio\37.0\hpp\Win32  ECG.dpr   
+[dcc32 Hint] uECGData.pas(119): H2164 Variable 'j' is declared but never used in 'TECGData.LoadCSV'
+[dcc32 Hint] uECGData.pas(119): H2164 Variable 'col' is declared but never used in 'TECGData.LoadCSV'
+[dcc32 Hint] uECGData.pas(122): H2164 Variable 'dt' is declared but never used in 'TECGData.LoadCSV'
+[dcc32 Hint] uMainForm.pas(909): H2164 Variable 'PSx' is declared but never used in 'TMainForm.RunPipeline'
+[dcc32 Hint] uMainForm.pas(57): H2219 Private symbol 'FSpectrum' declared but never used
+Success
+Elapsed time: 00:00:13.1

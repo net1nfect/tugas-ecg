@@ -1,60 +1,65 @@
-BUKA DI DELPHI (VCL) - 4 jalur, dari paling aman
-================================================
+BUKA DI DELPHI (VCL) - SUDAH DIUJI DI DELPHI 13
+=============================================
+
+STATUS UJI (bukan klaim kosong):
+  - Windows 11 VM + RAD Studio 13.2 Florence (Delphi, trial)
+  - Build project: 0 error (hanya hint), output src\ECG.exe (2.676.224 bytes)
+  - Aplikasi jalan: 6 tab tampil, baca CSV, pipeline deteksi QRS
+  - Hasil: Heart Rate 90,0 bpm | RR median 667 ms | mean 660 ms | SDNN 44 ms | 46 beat
+
+CATATAN PENTING SOAL EDISI:
+  Delphi/RAD Studio TRIAL TIDAK mendukung compile lewat command line
+  (dcc32.exe / msbuild akan bilang "This version of the product does not
+  support command line compiling"). Harus build dari IDE.
+  Community Edition/berlisensi normal mendukung dcc32.
+
 
 PENTING: ZIP harus di-"Extract All" ke folder biasa dulu (mis. D:\Tugas-ECG).
 Jangan buka .dpr/.exe langsung dari dalam ZIP; Windows hanya mengekstrak ke
-folder Temp dan Delphi akan crash (Access violation coreide*.bpl /
+folder Temp dan Delphi bisa crash (Access violation coreide*.bpl /
 "Unable to find ...\Temp\...zip.b4e\...").
 
 
-JALUR 0 - TES DULU: apakah Delphi-nya sendiri sehat?  (paling cepat, 1 menit)
-  1. Buka  uji\TestMini.dpr
-  2. Kalau muncul jendela kosong "TestMini ..." -> Delphi sehat, lanjut ke Jalur 1/2.
-  3. Kalau di sini juga crash -> masalahnya instalasi Delphi, bukan paket ini.
-     (Coba Repair/Reinstall Delphi, atau pakai ECGAnalyzer.exe saja.)
+JALUR 0 - TES DULU (1 menit): buka uji\TestMini.dpr
 
+JALUR 1 - buka project (paling gampang)
+  1. File > Open Project > src\ECG.dproj   (file .dproj SUDAH disertakan)
+     Alternatif: src\ECG.dpr  -> kalau Delphi tanya, pilih Yes (buat project baru)
+  2. Ctrl+F9 (Build), lalu F9 (Run). Output: src\Win32\Debug\ECG.exe
+  3. Berkas wajib ada di src: uMainForm.pas, uMainForm.dfm, uPlot.pas,
+     uDSP.pas, uECGData.pas
 
-JALUR 1 - buka project di IDE (normal)
-  1. Delphi > File > Open Project > src\ECG.dpr
-  2. Delphi tanya "buat project baru?" -> Yes  (dia bikin .dproj sendiri)
-  3. Ctrl+F9 (Build), lalu F9 (Run)
-  Berkas wajib ada di src, jangan dipindah:
-    uMainForm.pas, uMainForm.dfm, uPlot.pas, uDSP.pas, uECGData.pas
-  Kalau .dfm tidak ada -> "Resource TMainForm not found".
+JALUR 2 - batch build tanpa klik-klik (menulis log error)
+  Buat file build.cmd:
+     @echo off
+     "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\bds.exe" -b "D:\Tugas-ECG\ECG-Delphi\src\ECG.dproj" -oC:\ecg.err
+  Jalankan; error/warning tertulis di C:\ecg.err, exit code 0 = sukses.
+  (Versi Studio bisa beda: Delphi 13 = 37.0)
 
-
-JALUR 2 - compile TANPA IDE  (kalau Jalur 1 crash di "LoadProjectFile")
-  IDE crash saat membaca project bisa dihindari karena jalur ini tidak memakai IDE
-  sama sekali; yang dipakai compiler command-line (dcc32) yang sudah ada di Delphi.
-  1. Buka Command Prompt (cmd), lalu:
-       cd /d D:\Tugas-ECG\ECG-Delphi\src
-       call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-         (angka 37.0 = Delphi 12 Athens. Delphi 13 = 37.0 juga; kalau beda versi,
-          lihat folder "C:\Program Files (x86)\Embarcadero\Studio\" yang ada)
-       dcc32 ECG.dpr
-  2. Kalau sukses, muncul ECG.exe di folder src. Jalankan dari sana.
-  3. Kalau ada error "unit not found", tambahkan -U. misalnya:
-       dcc32 -U. ECG.dpr
-
-
-JALUR 3 - proyek baru buatan Delphi sendiri, lalu unit kita dimasukkan
-  1. File > New > VCL Forms Application  (simpan di folder lain, mis. D:\ECG-Baru)
+JALUR 3 - proyek baru buatan Delphi sendiri
+  1. File > New > VCL Forms Application (simpan di folder lain)
   2. Project > Add to Project: uDSP.pas, uECGData.pas, uPlot.pas, uMainForm.pas
-  3. Unit1.pas bawaan boleh di-remove (Project > Remove from Project)
-  4. Project > View Source, ubah jadi:
-       uses Vcl.Forms, uMainForm in 'uMainForm.pas' {MainForm}, ...
+  3. Project > View Source, ubah:
        Application.CreateForm(TMainForm, MainForm);
-  5. Ctrl+F9, F9.
+     dengan uses: uMainForm in 'uMainForm.pas' {MainForm}, ...
+  4. Ctrl+F9, F9
 
 
-CATATAN
-  - Form di designer terlihat kosong; semua kontrol dibuat di kode
-    (TMainForm.BuildUI). Jangan tambah komponen lewat designer.
-  - Grafik memakai komponen sendiri (uPlot di atas TCanvas), bukan TeeChart.
-  - Kalau HR jadi 9 bpm dan RR 6-7 detik: Fs keisi 15 Hz. Isi 150 di tab Input CSV.
+YANG SUDAH DIPERBAIKI AGAR JALAN DI DELPHI
+  - uPlot: TRect butuh System.Types (di FPC ada di unit Types)
+  - uPlot: Canvas.Line(...) hanya ada di Lazarus; diganti MoveTo+LineTo
+    lewat prosedur Seg() -> jalan di dua compiler
+  - uPlot: TPlotSeries.X/Y jadi TDoubleArray (Delphi tidak mau
+    "array of Double" dengan TDoubleArray - dua tipe berbeda)
+  - uMainForm: method pointer pakai @ hanya di FPC
+    (Delphi: Box.OnPaint := PaintBoxPaint;)
+
+
+CATATAN LAIN
+  - Form di designer kosong; semua kontrol dibuat di BuildUI. Jangan tambah
+    komponen lewat designer.
+  - Grafik pakai uPlot (TCanvas), bukan TeeChart.
+  - HR jadi 9 bpm + RR 6-7 detik? Fs keisi 15. Isi 150 di tab Input CSV.
 
 TANPA DELPHI
-  Klik dua kali ECGAnalyzer.exe (hasil build + uji di Windows 11 x64).
-  Tab Input CSV > Buka File CSV > data\ecg_90bpm_30s.csv > Plot Sinyal,
-  lalu tab Deteksi QRS + HR > PROSES PIPELINE DETEKSI QRS.
-  Hasil benar: 46 beat, HR 90,0 bpm, RR median 667 ms, SDNN 44 ms.
+  Klik dua kali ECGAnalyzer.exe (build Lazarus, sudah diuji di Windows 11).

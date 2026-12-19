@@ -10,7 +10,12 @@ unit uPlot;
 interface
 
 uses
-  Classes, SysUtils, Graphics, Math;
+  Classes, SysUtils, Graphics, Math, uDSP,
+{$IFDEF FPC}
+  Types;
+{$ELSE}
+  System.Types;
+{$ENDIF}
 
 type
   TPlotStyle = (psLine, psStem, psMark);
@@ -22,7 +27,7 @@ type
     Width   : Integer;
     Style   : TPlotStyle;
     Visible : Boolean;
-    X, Y    : array of Double;
+    X, Y    : TDoubleArray;
   end;
 
   TPlot = class
@@ -36,6 +41,7 @@ type
     FYMin, FYMax : Double;
     FAutoY    : Boolean;
     FLastRect : TRect;
+    procedure Seg(C: TCanvas; x1, y1, x2, y2: Integer);
     procedure ComputeRange;
     function  GetSeries(i: Integer): TPlotSeries;
     function  GetCount: Integer;
@@ -163,6 +169,12 @@ begin
   FAutoY := True;
 end;
 
+procedure TPlot.Seg(C: TCanvas; x1, y1, x2, y2: Integer);
+begin
+  C.MoveTo(x1, y1);
+  C.LineTo(x2, y2);
+end;
+
 procedure TPlot.ComputeRange;
 var
   i, k: Integer;
@@ -286,9 +298,9 @@ begin
       xv := tick * fstep;
       px := left + Round((xv - FXMin) / (FXMax - FXMin) * (right - left));
       Canvas.Pen.Color := GridColor;
-      Canvas.Line(px, top, px, bottom);
+      Seg(Canvas, px, top, px, bottom);
       Canvas.Pen.Color := AxisColor;
-      Canvas.Line(px, bottom, px, bottom + 4);
+      Seg(Canvas, px, bottom, px, bottom + 4);
       lbl := FormatFloat('#,##0.##', xv);
       Canvas.TextOut(px - Canvas.TextWidth(lbl) div 2, bottom + 7, lbl);
       Inc(tick);
@@ -305,9 +317,9 @@ begin
       yv := tick * fstep;
       py := bottom - Round((yv - FYMin) / (FYMax - FYMin) * (bottom - top));
       Canvas.Pen.Color := GridColor;
-      Canvas.Line(left, py, right, py);
+      Seg(Canvas, left, py, right, py);
       Canvas.Pen.Color := AxisColor;
-      Canvas.Line(left - 4, py, left, py);
+      Seg(Canvas, left - 4, py, left, py);
       lbl := FormatFloat('#,##0.###', yv);
       Canvas.TextOut(left - 8 - Canvas.TextWidth(lbl), py - 7, lbl);
       Inc(tick);
@@ -331,7 +343,7 @@ begin
     py := bottom - Round((0 - FYMin) / (FYMax - FYMin) * (bottom - top));
     Canvas.Pen.Color := TColor($00A0A0A0);
     Canvas.Pen.Width := 1;
-    Canvas.Line(left, py, right, py);
+    Seg(Canvas, left, py, right, py);
   end;
 
   { series digambar ke bitmap seukuran area plot -> clipping otomatis }
@@ -364,7 +376,7 @@ begin
           py := (bottom - top) - Round((s.y[k - 1] - FYMin) / (FYMax - FYMin) * (bottom - top));
           mx := Round((s.x[k] - FXMin) / (FXMax - FXMin) * (right - left));
           my := (bottom - top) - Round((s.y[k] - FYMin) / (FYMax - FYMin) * (bottom - top));
-          bmp.Canvas.Line(px, py, mx, my);
+          Seg(bmp.Canvas, px, py, mx, my);
         end;
       end
       else
@@ -374,7 +386,7 @@ begin
           px := Round((s.x[k] - FXMin) / (FXMax - FXMin) * (right - left));
           py := (bottom - top) - Round((s.y[k] - FYMin) / (FYMax - FYMin) * (bottom - top));
           if s.Style = psStem then
-            bmp.Canvas.Line(px, y0pix, px, py);
+            Seg(bmp.Canvas, px, y0pix, px, py);
           bmp.Canvas.Brush.Color := s.Color;
           bmp.Canvas.FillRect(Rect(px - 1, py - 1, px + 2, py + 2));
         end;
@@ -393,7 +405,7 @@ begin
     if (px < left) or (px > right) then Continue;
     Canvas.Pen.Color := MarkerColor;
     Canvas.Pen.Width := 1;
-    Canvas.Line(px, top, px, bottom);
+    Seg(Canvas, px, top, px, bottom);
   end;
 
   { legend }
@@ -411,7 +423,7 @@ begin
       s := TPlotSeries(FSeries[i]);
       Canvas.Pen.Color := s.Color;
       Canvas.Pen.Width := 3;
-      Canvas.Line(right - 142, top + 14 + 18 * i, right - 122, top + 14 + 18 * i);
+      Seg(Canvas, right - 142, top + 14 + 18 * i, right - 122, top + 14 + 18 * i);
       Canvas.Pen.Width := 1;
       Canvas.Font.Color := clBlack;
       Canvas.TextOut(right - 118, top + 6 + 18 * i, s.Name);
