@@ -1,0 +1,38 @@
+BUKA DI DELPHI (VCL) - langkah aman
+===================================
+
+Prasyarat: ZIP sudah di-EXTRACT ke folder biasa (bukan dibuka dari dalam ZIP).
+Contoh folder: D:\Tugas-ECG\ECG-Delphi
+
+CARA 1 (normal)
+  1. Tutup Delphi dulu kalau sedang terbuka.
+  2. Delphi -> File > Open Project -> pilih  D:\Tugas-ECG\ECG-Delphi\src\ECG.dpr
+  3. Delphi akan menawarkan membuat project baru (.dproj). Pilih Yes.
+  4. Build: Ctrl+F9.  Run: F9.
+  5. Berkas wajib ada di folder src (jangan dipindah):
+     uMainForm.pas, uMainForm.dfm, uPlot.pas, uDSP.pas, uECGData.pas
+     Kalau .dfm tidak ada -> error "Resource TMainForm not found".
+
+CARA 2 (kalau Delphi tetap crash / project tidak mau kebuka)
+  1. Delphi -> File > New > Other > Delphi > VCL Forms Application.
+  2. Simpan project baru di folder lain, misalnya D:\ECG-Baru.
+  3. Project > Add to Project, tambahkan keempat unit ini dari folder src:
+     uDSP.pas, uECGData.pas, uPlot.pas, uMainForm.pas
+  4. Unit1.pas bawaan Delphi boleh dihapus dari project (Project > Remove from Project).
+  5. Project > View Source, lalu ubah baris CreateForm supaya memakai TMainForm:
+        Application.CreateForm(TMainForm, MainForm);
+     dan pastikan uses-nya:  uMainForm in 'uMainForm.pas' {MainForm},
+  6. Ctrl+F9, lalu F9. Aplikasi tampil sama seperti ECGAnalyzer.exe.
+
+CATATAN PENTING
+  - Form di designer terlihat kosong. Itu memang disengaja: semua kontrol dibuat
+    di kode (TMainForm.BuildUI). JANGAN menambah komponen lewat designer.
+  - Grafik memakai komponen sendiri (uPlot di atas TCanvas), bukan TeeChart,
+    jadi tidak perlu install komponen apa pun.
+  - Kalau HR jadi 9 bpm dan RR 6-7 detik: Fs keisi 15 Hz. Isi 150 di tab Input CSV.
+
+TANPA DELPHI SAMA SEKALI
+  Klik dua kali ECGAnalyzer.exe (sudah di-build dan diuji di Windows 11 x64).
+  Tab Input CSV > Buka File CSV > data\ecg_90bpm_30s.csv > Plot Sinyal,
+  lalu tab Deteksi QRS + HR > PROSES PIPELINE DETEKSI QRS.
+  Hasil benar: 46 beat, HR 90,0 bpm, RR median 667 ms.
